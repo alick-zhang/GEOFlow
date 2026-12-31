@@ -46,7 +46,7 @@ class KnowledgeChunkSyncService
 
     private const MAX_STRUCTURED_LINES = 2000;
 
-    private const MIN_STRUCTURED_LINE_BUDGET = 100;
+    private const MIN_STRUCTURED_LINE_BUDGET = 1000;
 
     private const STRUCTURED_LINE_AMPLIFICATION = 4;
 
