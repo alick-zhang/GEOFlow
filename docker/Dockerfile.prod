@@ -82,10 +82,13 @@ ENV HTTP_PROXY=${HTTP_PROXY} \
     HTTPS_PROXY=${HTTPS_PROXY} \
     NO_PROXY=${NO_PROXY}
 
-RUN npm config set registry https://registry.npmjs.org/ && npm config set replace-registry-host always
+RUN --mount=type=cache,id=geoflow-npm-cache,target=/root/.npm,sharing=locked \
+    npm config set registry https://registry.npmjs.org/ && npm config set replace-registry-host always
 
 COPY package.json package-lock.json ./
-RUN npm ci --no-audit --no-fund
+# npm 缓存挂载：即使层缓存丢失，deb/tar 包也从本地 cache mount 秒取，不再重新下载
+RUN --mount=type=cache,id=geoflow-npm-cache,target=/root/.npm,sharing=locked \
+    npm ci --no-audit --no-fund
 
 COPY resources ./resources
 COPY public ./public
@@ -115,7 +118,9 @@ RUN set -eux; \
         sed -i 's|security.debian.org|mirrors.aliyun.com|g' /etc/apt/sources.list; \
     fi
 
-RUN apt-get update \
+# apt 缓存挂载：下载过的 .deb 包持久保留在 cache mount，重建/恢复时直接本地取包
+RUN --mount=type=cache,id=geoflow-apt-archives,target=/var/cache/apt/archives,sharing=locked \
+    apt-get update \
     && apt-get install -y --no-install-recommends \
         ca-certificates \
         curl \
